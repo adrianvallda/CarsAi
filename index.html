@@ -1,1 +1,592 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cars GPT — Din AI-expert för fordon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f2eb;
+    --red: #c8382a;
+    --red-dim: #8c251a;
+    --chrome: #b8b4a8;
+    --mid: #2a2824;
+    --line: rgba(245,242,235,0.1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 2.5rem;
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+    background: rgba(10,10,10,0.7);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: .12em;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--red); }
+  nav ul { list-style: none; display: flex; gap: 2rem; }
+  nav ul a { font-size: 13px; color: var(--chrome); text-decoration: none; letter-spacing: .04em; transition: color .2s; }
+  nav ul a:hover { color: var(--white); }
+  .nav-cta {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 8px 18px;
+    border: 1px solid var(--red);
+    color: var(--red);
+    text-decoration: none;
+    letter-spacing: .06em;
+    transition: background .2s, color .2s;
+  }
+  .nav-cta:hover { background: var(--red); color: var(--white); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 2.5rem 5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 60% 40%, rgba(200,56,42,0.12) 0%, transparent 65%),
+      repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(245,242,235,0.03) 80px),
+      repeating-linear-gradient(0deg, transparent, transparent 79px, rgba(245,242,235,0.03) 80px);
+    animation: bgpulse 8s ease-in-out infinite;
+  }
+  @keyframes bgpulse { 0%,100%{opacity:1} 50%{opacity:.7} }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .2em;
+    color: var(--red);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadein .6s .2s forwards;
+  }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 12vw, 160px);
+    line-height: .92;
+    letter-spacing: .02em;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: slideup .8s .4s forwards;
+  }
+  .hero h1 em { color: var(--red); font-style: normal; }
+  .hero-sub {
+    max-width: 520px;
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--chrome);
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadein .6s .7s forwards;
+  }
+  .hero-actions {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    opacity: 0;
+    animation: fadein .6s .9s forwards;
+  }
+  .btn-primary {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    letter-spacing: .08em;
+    padding: 14px 32px;
+    background: var(--red);
+    color: var(--white);
+    text-decoration: none;
+    transition: background .2s, transform .15s;
+  }
+  .btn-primary:hover { background: #e04030; transform: translateY(-2px); }
+  .btn-ghost {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    letter-spacing: .08em;
+    padding: 14px 32px;
+    border: 1px solid var(--chrome);
+    color: var(--chrome);
+    text-decoration: none;
+    transition: border-color .2s, color .2s;
+  }
+  .btn-ghost:hover { border-color: var(--white); color: var(--white); }
+
+  .hero-number {
+    position: absolute;
+    right: 2.5rem; top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(180px, 28vw, 380px);
+    color: rgba(245,242,235,0.03);
+    line-height: 1;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  @keyframes fadein { to { opacity:1 } }
+  @keyframes slideup { from { opacity:0; transform:translateY(40px) } to { opacity:1; transform:translateY(0) } }
+
+  /* ── SECTION BASE ── */
+  section { padding: 6rem 2.5rem; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .2em;
+    color: var(--red);
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 5vw, 64px);
+    letter-spacing: .04em;
+    line-height: 1;
+    margin-bottom: 2rem;
+  }
+
+  /* ── ABOUT ── */
+  #om {
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+  .about-text p {
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--chrome);
+    margin-bottom: 1.25rem;
+  }
+  .about-text p strong { color: var(--white); font-weight: 500; }
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .stat-cell {
+    background: var(--black);
+    padding: 2rem 1.75rem;
+  }
+  .stat-cell .num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    color: var(--red);
+    line-height: 1;
+    margin-bottom: .25rem;
+  }
+  .stat-cell .lbl {
+    font-size: 13px;
+    color: var(--chrome);
+    line-height: 1.4;
+  }
+
+  /* ── FEATURES ── */
+  #funktioner {
+    border-top: 1px solid var(--line);
+    background: var(--mid);
+  }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    margin-top: 3rem;
+  }
+  .feature-card {
+    background: var(--mid);
+    padding: 2.5rem 2rem;
+    transition: background .2s;
+  }
+  .feature-card:hover { background: #322e2a; }
+  .feature-icon {
+    width: 44px; height: 44px;
+    border: 1px solid var(--red);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.5rem;
+    color: var(--red);
+    font-size: 20px;
+  }
+  .feature-card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: .06em;
+    margin-bottom: .75rem;
+    color: var(--white);
+  }
+  .feature-card p {
+    font-size: 14px;
+    color: var(--chrome);
+    line-height: 1.7;
+  }
+
+  /* ── AUDIENCE ── */
+  #malgrupp {
+    border-top: 1px solid var(--line);
+  }
+  .audience-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+  .audience-card {
+    padding: 1.75rem 1.5rem;
+    border: 1px solid var(--line);
+    position: relative;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .audience-card::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--red);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform .25s;
+  }
+  .audience-card:hover { border-color: rgba(200,56,42,0.4); }
+  .audience-card:hover::before { transform: scaleY(1); }
+  .audience-card h4 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 15px;
+    margin-bottom: .5rem;
+    color: var(--white);
+  }
+  .audience-card p {
+    font-size: 13px;
+    color: var(--chrome);
+    line-height: 1.6;
+  }
+
+  /* ── HOW TO USE ── */
+  #hur {
+    border-top: 1px solid var(--line);
+    background: var(--mid);
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0;
+    margin-top: 3rem;
+    border: 1px solid var(--line);
+  }
+  .step {
+    padding: 2.5rem 2rem;
+    border-right: 1px solid var(--line);
+    position: relative;
+  }
+  .step:last-child { border-right: none; }
+  .step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px;
+    color: rgba(200,56,42,0.15);
+    line-height: 1;
+    margin-bottom: .5rem;
+  }
+  .step h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 16px;
+    margin-bottom: .75rem;
+    color: var(--white);
+  }
+  .step p { font-size: 14px; color: var(--chrome); line-height: 1.7; }
+  .step code {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    background: rgba(245,242,235,0.05);
+    padding: .75rem 1rem;
+    margin-top: 1rem;
+    color: var(--red);
+    border-left: 2px solid var(--red);
+  }
+
+  /* ── LIMITS ── */
+  #begransningar {
+    border-top: 1px solid var(--line);
+  }
+  .limit-list {
+    margin-top: 2.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .75rem;
+  }
+  .limit-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--line);
+    align-items: flex-start;
+  }
+  .limit-dot {
+    width: 8px; height: 8px;
+    background: var(--red);
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 7px;
+  }
+  .limit-item p { font-size: 14px; color: var(--chrome); line-height: 1.6; }
+  .limit-item p strong { color: var(--white); font-weight: 500; }
+
+  /* ── CTA ── */
+  #starta {
+    border-top: 1px solid var(--line);
+    text-align: center;
+    background: var(--mid);
+    padding: 8rem 2.5rem;
+  }
+  #starta .section-title { font-size: clamp(42px, 7vw, 90px); margin-bottom: 1.5rem; }
+  #starta p { font-size: 17px; color: var(--chrome); max-width: 480px; margin: 0 auto 3rem; line-height: 1.7; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 2rem 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: rgba(184,180,168,0.5);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav ul { display: none; }
+    #om { grid-template-columns: 1fr; gap: 3rem; }
+    .limit-list { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .step { border-right: none; border-bottom: 1px solid var(--line); }
+    .step:last-child { border-bottom: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#"><span>CARS</span> GPT</a>
+  <ul>
+    <li><a href="#om">Om</a></li>
+    <li><a href="#funktioner">Funktioner</a></li>
+    <li><a href="#malgrupp">Målgrupp</a></li>
+    <li><a href="#hur">Hur det används</a></li>
+    <li><a href="#begransningar">Begränsningar</a></li>
+  </ul>
+  <a class="nav-cta" href="https://chatgpt.com/g/g-KU4TG3Knd-cars" target="_blank">ÖPPNA VERKTYGET</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-number">01</div>
+  <p class="hero-eyebrow">AI-DRIVET FORDONSVERKTYG</p>
+  <h1>DIN EXPERT<br>PÅ <em>BILAR</em><br>FINNS HÄR.</h1>
+  <p class="hero-sub">Cars GPT är en specialiserad AI byggd ovanpå ChatGPT — tränad för att svara på allt från klassisk bilhistoria till modern elbilsteknik, säkerhetssystem och köpråd.</p>
+  <div class="hero-actions">
+    <a class="btn-primary" href="https://chatgpt.com/g/g-KU4TG3Knd-cars" target="_blank">PROVA NU</a>
+    <a class="btn-ghost" href="#om">LÄS MER ↓</a>
+  </div>
+</section>
+
+<section id="om">
+  <div class="about-text">
+    <p class="section-label">OM VERKTYGET</p>
+    <h2 class="section-title">VAD ÄR<br>CARS GPT?</h2>
+    <p>Cars GPT är en <strong>anpassad GPT</strong> publicerad i OpenAI:s GPT Store av <strong>gptmegastore.com</strong>. Det är ett specialiserat AI-verktyg byggt ovanpå GPT-4o med ett enda syfte: att vara den bästa möjliga experten på fordon.</p>
+    <p>Oavsett om du undrar hur en hybridmotor fungerar, vill se en bild på en 60-talsMustang eller behöver hjälp att välja bil — Cars GPT ger dig snabba, pålitliga och djupgående svar.</p>
+    <p>Verktyget kombinerar <strong>djup faktakunskap</strong> om bil­industrin med naturligt konversations­språk, bildgenerering och förmågan att förklara komplex teknik på ett förståeligt sätt.</p>
+  </div>
+  <div class="about-stats">
+    <div class="stat-cell">
+      <div class="num">GPT<br>4o</div>
+      <div class="lbl">Drivs av OpenAI:s senaste modell</div>
+    </div>
+    <div class="stat-cell">
+      <div class="num">∞</div>
+      <div class="lbl">Frågor om bilar, teknik & historia</div>
+    </div>
+    <div class="stat-cell">
+      <div class="num">🖼</div>
+      <div class="lbl">Bildgenerering av bilar via DALL·E</div>
+    </div>
+    <div class="stat-cell">
+      <div class="num">24/7</div>
+      <div class="lbl">Tillgängligt när som helst</div>
+    </div>
+  </div>
+</section>
+
+<section id="funktioner">
+  <p class="section-label">FUNKTIONER & NYTTA</p>
+  <h2 class="section-title">VAD KAN<br>DU GÖRA?</h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">📖</div>
+      <h3>Bilhistoria</h3>
+      <p>Utforska berättelserna bakom de stora märkena — Ferrari, Volvo, Ford, Porsche. Från grundande till ikoniska modeller.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚙️</div>
+      <h3>Teknikförklaringar</h3>
+      <p>Förstå hur hybridsystem, turboladdare, bromsar, elbilarsbatterier och ADAS-system fungerar — förklarat enkelt.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎨</div>
+      <h3>Bildgenerering</h3>
+      <p>Be om en bild av en klassisk bil, ett konceptfordon eller ett specifikt fordonsdesign — genereras direkt i chatten.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🛡️</div>
+      <h3>Säkerhetsinformation</h3>
+      <p>Lär dig om krockkuddar, Euro NCAP, aktiva säkerhetssystem och vad som skiljer säkra bilar från osäkra.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🛒</div>
+      <h3>Köpråd & jämförelser</h3>
+      <p>Jämför modeller, förstå skillnader och få råd inför ditt nästa bilköp — anpassat efter dina behov.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔬</div>
+      <h3>Fakta & kuriosa</h3>
+      <p>Rekord, nyfikenheter, statistik och roliga fakta om bilindustrin — perfekt för den nyfiken entusiasten.</p>
+    </div>
+  </div>
+</section>
+
+<section id="malgrupp">
+  <p class="section-label">MÅLGRUPP</p>
+  <h2 class="section-title">FÖR VEM?</h2>
+  <p style="font-size:16px;color:var(--chrome);max-width:560px;line-height:1.7">Cars GPT är byggt för alla som på något sätt berörs av fordon — oavsett kunskapsnivå eller syfte.</p>
+  <div class="audience-grid">
+    <div class="audience-card">
+      <h4>🏎️ Bilentusiaster</h4>
+      <p>För den passionerade som vill gräva djupt i historia, teknik och nördfakta om favoritmärket.</p>
+    </div>
+    <div class="audience-card">
+      <h4>🛍️ Blivande bilköpare</h4>
+      <p>Få hjälp att jämföra modeller, förstå specifikationer och fatta ett välgrundat beslut.</p>
+    </div>
+    <div class="audience-card">
+      <h4>🎓 Studenter & lärare</h4>
+      <p>Perfekt som stöd i fordonsutbildning — förklarar tekniska begrepp på ett pedagogiskt sätt.</p>
+    </div>
+    <div class="audience-card">
+      <h4>✍️ Journalister & skribenter</h4>
+      <p>Snabb faktainhämtning och bakgrundsresearch för redaktionellt arbete om bilindustrin.</p>
+    </div>
+    <div class="audience-card">
+      <h4>🔧 Mekaniker & tekniker</h4>
+      <p>Slå upp teknisk information, förstå komplexa system och hitta svar på knepiga tekniska frågor.</p>
+    </div>
+    <div class="audience-card">
+      <h4>😊 Nyfikna vardagsmänniskor</h4>
+      <p>Du behöver inte vara expert — fråga vad du vill om bilar och få ett förståeligt svar direkt.</p>
+    </div>
+  </div>
+</section>
+
+<section id="hur">
+  <p class="section-label">ANVÄNDNING</p>
+  <h2 class="section-title">HUR ANVÄNDER<br>DU DET?</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <h3>Skapa konto</h3>
+      <p>Besök ChatGPT och logga in eller registrera ett gratis konto hos OpenAI.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <h3>Öppna Cars GPT</h3>
+      <p>Klicka på länken nedan för att öppna det specialiserade Cars-verktyget direkt.</p>
+      <code>chatgpt.com/g/g-KU4TG3Knd-cars</code>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <h3>Skriv din fråga</h3>
+      <p>Fråga på naturligt språk — inget krångel, inga kommandon. Bara skriv vad du undrar.</p>
+      <code>"How does a hybrid engine work?"</code>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <h3>Fortsätt samtalet</h3>
+      <p>Följ upp, be om förtydliganden eller byt ämne — AI:n håller konversationen flytande.</p>
+    </div>
+  </div>
+</section>
+
+<section id="begransningar">
+  <p class="section-label">BEGRÄNSNINGAR</p>
+  <h2 class="section-title">VIKTIGT ATT<br>KÄNNA TILL</h2>
+  <div class="limit-list">
+    <div class="limit-item">
+      <div class="limit-dot"></div>
+      <p><strong>Kräver ChatGPT-konto</strong> — Du behöver ett gratis eller betalt OpenAI-konto för att använda verktyget.</p>
+    </div>
+    <div class="limit-item">
+      <div class="limit-dot"></div>
+      <p><strong>Bildgenerering kräver Plus</strong> — Att generera bilder via DALL·E kräver en betald ChatGPT Plus-prenumeration.</p>
+    </div>
+    <div class="limit-item">
+      <div class="limit-dot"></div>
+      <p><strong>Ingen realtidsdata</strong> — Verktyget baseras på träningsdata och kan inte slå upp aktuella priser, lagerstatus eller nyheter.</p>
+    </div>
+    <div class="limit-item">
+      <div class="limit-dot"></div>
+      <p><strong>Primärt engelskspråkigt</strong> — Verktyget fungerar på svenska men är optimerat för engelska, vilket kan påverka svarens djup.</p>
+    </div>
+    <div class="limit-item">
+      <div class="limit-dot"></div>
+      <p><strong>Kan göra misstag</strong> — Som all AI kan Cars GPT producera felaktiga svar — kontrollera alltid viktig information mot betrodda källor.</p>
+    </div>
+    <div class="limit-item">
+      <div class="limit-dot"></div>
+      <p><strong>Ingen extern koppling</strong> — Kan inte boka service, söka verkliga annonser eller hämta data från externa bilsajter.</p>
+    </div>
+  </div>
+</section>
+
+<section id="starta">
+  <p class="section-label">KOM IGÅNG</p>
+  <h2 class="section-title">REDO ATT<br>KÖRA?</h2>
+  <p>Öppna Cars GPT i ChatGPT och ställ din första fråga — gratis, direkt och utan krångel.</p>
+  <a class="btn-primary" href="https://chatgpt.com/g/g-KU4TG3Knd-cars" target="_blank" style="display:inline-block;font-size:15px;padding:18px 48px">ÖPPNA CARS GPT →</a>
+</section>
+
+<footer>
+  <span>CARS GPT — Skapad av gptmegastore.com</span>
+  <span>Byggt på OpenAI GPT-4o · Finns i ChatGPT GPT Store</span>
+</footer>
+
+</body>
+</html>
